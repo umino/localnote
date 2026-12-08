@@ -1,10 +1,11 @@
 {
   "name": "localnote",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "start": "node scripts/start.mjs",
     "build": "tsc -b && vite build",
     "build:single": "tsc -b && vite build --mode singlefile",
     "lint": "eslint .",
