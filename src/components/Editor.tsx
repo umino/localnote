@@ -19,7 +19,12 @@ const COLOR_PALETTE = [
 
 export function Editor() {
     const { activeFileId, searchHighlightQuery, setActiveFileId } = useStore();
-    const file = useLiveQuery(() => activeFileId ? db.files.get(activeFileId) : undefined, [activeFileId]);
+    // 存在しない場合は null (読み込み中の undefined と区別する)
+    const file = useLiveQuery(() => activeFileId ? db.files.get(activeFileId).then(f => f ?? null) : null, [activeFileId]);
+    // 復元した activeFileId のノートが削除済みなら選択を解除する
+    useEffect(() => {
+        if (activeFileId && file === null) setActiveFileId(null);
+    }, [activeFileId, file, setActiveFileId]);
     const allFiles = useLiveQuery(() => db.files.toArray(), []);
     const [showHistory, setShowHistory] = useState(false);
     const [isInTable, setIsInTable] = useState(false);
