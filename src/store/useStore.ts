@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 interface AppState {
     activeFileId: number | null;
@@ -18,7 +19,7 @@ interface AppState {
     setSearchHighlightQuery: (q: string | null) => void;
 }
 
-export const useStore = create<AppState>((set) => ({
+export const useStore = create<AppState>()(persist((set) => ({
     activeFileId: null,
     selectedFolderId: null,
     editingItemId: null,
@@ -49,4 +50,12 @@ export const useStore = create<AppState>((set) => ({
     },
 
     setSearchHighlightQuery: (q) => set({ searchHighlightQuery: q }),
+}), {
+    // リロード(タブ休止からの復帰・HMR 等)後も開いていたノートとフォルダ状態を復元する
+    name: 'localnote-ui-state',
+    partialize: (state) => ({
+        activeFileId: state.activeFileId,
+        selectedFolderId: state.selectedFolderId,
+        expandedFolderIds: state.expandedFolderIds,
+    }),
 }));
